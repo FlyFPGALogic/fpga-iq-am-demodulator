@@ -1,0 +1,4 @@
+source iq_am.qsf
+set_global_assignment -name VERILOG_FILE rtl/tri_tracker.v
+set_global_assignment -name VERILOG_FILE rtl/lag_meter.v
+set_parameter -name FILTER_MODE 4
