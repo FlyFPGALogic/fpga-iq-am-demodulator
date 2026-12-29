@@ -1,6 +1,8 @@
 # OVERLAY 双色叠加与 TRIO 三路同屏
 
-使用 [iq_am_track.qpf](../iq_am_track.qpf)，顶层参数 `FILTER_MODE=4`。编译后经 USB-Blaster 加载 `output_files/iq_am_track.sof`。加载或复位后默认选择 EXT ADC、PRED ON 和 OVERLAY。点左上角在 OVERLAY 和 TRIO 之间切换，两个视图的 DAC 都输出 DEMOD，切换时保留冻结帧、时基和倍率。
+打开独立工程 [iq_am_track.qpf](../iq_am_track.qpf)，[工程配置](../iq_am_track.qsf) 已设置顶层参数 `FILTER_MODE=4`。可通过 USB-Blaster 加载[随附的 SOF](../prebuilt/iq_am_track.sof)，或按[编译与下载说明](../README.md#编译与下载)生成自己的 `output_files/iq_am_track.sof`。
+
+加载或复位后默认选择 EXT ADC、PRED ON 和 OVERLAY。点左上角在 OVERLAY 和 TRIO 之间切换，两个视图的 DAC 都输出 DEMOD，切换时保留冻结帧、时基和倍率。
 
 ## 单键切换
 

@@ -6,7 +6,7 @@ try {
         vlib work
         if ($LASTEXITCODE -ne 0) { throw 'Questa library creation failed' }
     }
-    vlog -sv rtl/am_source.v rtl/iq_core.v rtl/iq_am.v rtl/tri_tracker.v rtl/triangle_lead.v rtl/lag_meter.v rtl/touch_bus.v rtl/touch_panel.v rtl/controls.sv rtl/display.sv rtl/scope.sv sim/slider_tb.sv sim/lag_tb.sv sim/track_tb.sv sim/trio_tb.sv sim/scope_tb.sv sim/ext_tb.sv sim/sync_tb.sv
+    vlog -sv rtl/am_source.v rtl/iq_core.v rtl/iq_am.v rtl/tri_tracker.v rtl/lag_meter.v rtl/touch_bus.v rtl/touch_panel.v rtl/controls.sv rtl/display.sv rtl/scope.sv sim/slider_tb.sv sim/lag_tb.sv sim/track_tb.sv sim/trio_tb.sv sim/scope_tb.sv sim/ext_tb.sv sim/sync_tb.sv
     if ($LASTEXITCODE -ne 0) { throw 'RTL compilation failed' }
     vlog -sv sim/iq_pair_tb.sv sim/low_tb.sv sim/keys_tb.sv
     if ($LASTEXITCODE -ne 0) { throw 'Test compilation failed' }

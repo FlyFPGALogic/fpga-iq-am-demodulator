@@ -11,6 +11,8 @@ work/
 *.bak
 *.jic
 *.sof
+!/prebuilt/iq_am_track.sof
+!/prebuilt/iq_am_track.jic
 /sim/*.hex
 /sim/*.csv
 /adc.png

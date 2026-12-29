@@ -2,7 +2,9 @@
 
 在野火征途 Pro（Cyclone IV E）上，从 **60 kHz 带载波 AM 信号**中恢复三角波。AD9280 采集输入，FPGA 完成 IQ 解调、包络提取和预测补偿，AD9708 输出模拟波形。480 × 272 触摸屏可同时观察已调波、参考波和解调结果。
 
-**第一次运行**请打开 [`iq_am_track.qpf`](iq_am_track.qpf)。默认接收外部信号。没有信号源时，按一次 **KEY4** 进入内部演示，再按 **KEY3** 比较补偿前后。
+**快速开始**　[下载完整工程 ZIP](https://github.com/FlyFPGALogic/fpga-iq-am-demodulator/archive/refs/heads/main.zip)，解压后用 Quartus 打开根目录唯一的工程 [`iq_am_track.qpf`](iq_am_track.qpf)，选择 **Processing → Start Compilation**。使用相同开发板时，也可以跳过编译，直接[加载预编译文件](#临时加载)。
+
+上电默认接收外部信号并开启预测补偿。没有信号源时，按一次 **KEY4** 进入内部演示，再按 **KEY3** 比较补偿前后。
 
 | 内部演示 · 100 Hz 叠加 | I/Q 基带 · 同步采集 |
 |:---:|:---:|
@@ -19,15 +21,21 @@
 | FPGA | 野火征途 Pro，EP4CE10F17C8，板载时钟 50 MHz |
 | 模数与数模转换 | J26 配套 AD9280 / AD9708 模块，8 位并行数据，2 MS/s |
 | 显示与输入 | 480 × 272 RGB565 TFT，配套 I²C 电容触摸控制器，4 个低有效按键 |
-| 开发工具 | Quartus Prime Lite 25.1，USB-Blaster。运行测试另需 Questa 和 PowerShell |
+| 开发工具 | 已验证 Quartus Prime Lite 25.1，安装时选中 Cyclone IV 器件支持。上板下载需 USB-Blaster 及驱动 |
 | 编译入口 | [iq_am_track.qpf](iq_am_track.qpf)，顶层 [iq_am](rtl/iq_am.v)，`FILTER_MODE=4` |
-| 约束 | [iq_am_track.qsf](iq_am_track.qsf) 引用 [iq_am.qsf](iq_am.qsf) 的文件和引脚分配，时序见 [iq_am.sdc](iq_am.sdc) |
+| 工程配置 | [iq_am_track.qsf](iq_am_track.qsf) 包含器件、引脚、源文件清单和顶层参数，时序约束见 [iq_am_track.sdc](iq_am_track.sdc) |
 
 移植到其他开发板前，核对芯片封装、时钟、接口电平、引脚和屏幕时序。触摸模块会检查控制器 ID 和分辨率，相关逻辑在 [touch_panel.v](rtl/touch_panel.v)。
 
 ## 编译与下载
 
-在装有 Quartus 的电脑上克隆工程。以下命令从仓库根目录执行，需把 Quartus 的 `bin64` 目录加入 PATH，或使用 Quartus 命令行环境。
+### 从源码编译
+
+1. 在 GitHub 选择 **Code → Download ZIP**，将整个压缩包解压到可写目录。保留根目录的 `.qpf`、`.qsf`、`.sdc` 和完整的 [rtl/](rtl/) 目录。工程通过相对路径读取 10 个 HDL 源文件和 4 个 ROM 文件，无需复制其他工程、手工分配引脚或运行 Python。
+2. 在 Quartus 里选择 **File → Open Project**，打开 `iq_am_track.qpf`。确认目标器件为 `EP4CE10F17C8`，顶层为 `iq_am`。直接打开工程即可使用跟踪模式，单独导入顶层 Verilog 文件会丢失工程中的参数设置。
+3. 选择 **Processing → Start Compilation**。成功后，在 `output_files/` 中找到新生成的 `iq_am_track.sof`。仿真脚本、说明文档和预编译文件均不参与综合。
+
+也可以在 Quartus 命令行环境中执行以下命令。已经解压 ZIP 的用户在包含 `iq_am_track.qpf` 的目录执行最后一行即可。
 
 ```powershell
 git clone https://github.com/FlyFPGALogic/fpga-iq-am-demodulator.git
@@ -35,23 +43,30 @@ cd fpga-iq-am-demodulator
 quartus_sh --flow compile iq_am_track
 ```
 
-也可用 Quartus 打开 `iq_am_track.qpf`，执行 **Processing → Start Compilation**。编译输出位于 `output_files/`。仓库包含 ROM 初始化文件，首次构建无需运行 Python。
+### 选择下载文件
+
+| 用途 | 仓库随附的预编译文件 | 修改源码后使用的文件 |
+|---|---|---|
+| JTAG 临时运行，断电失效 | [prebuilt/iq_am_track.sof](prebuilt/iq_am_track.sof) | `output_files/iq_am_track.sof` |
+| 写入 EPCS16，重新上电自动加载 | [prebuilt/iq_am_track.jic](prebuilt/iq_am_track.jic) | 从新 SOF 转换的 `output_files/iq_am_track.jic` |
+
+重新编译不会更新 `prebuilt/`。修改源码后，请使用右栏文件。首次上板建议先临时加载，确认屏幕、按键和信号通路正常后再写入 Flash。
 
 ### 临时加载
 
 1. 连接 USB-Blaster，在 **Tools → Programmer** 中选择 JTAG，确认链上器件与板卡匹配。
-2. 添加 `output_files/iq_am_track.sof`，勾选 **Program/Configure**，点击 **Start**。
+2. 通过 **Add File** 添加上表中选定的 SOF，勾选 **Program/Configure**，点击 **Start**。
 3. TFT 上应出现 `EXT ADC`、`OVERLAY`、`PRED ON`。未接外部信号时出现水平线、横线读数和 `FAST` 属于预期现象。
 
 ### 掉电保存
 
-本项目验证过的板卡使用 EPCS16 配置。确认目标板的 Flash 型号和启动方式后，可用下面的命令生成 JIC。
+确认目标板使用 EP4CE10 和 EPCS16，且启动方式与本工程匹配。使用随附的 JIC 可以跳过转换。若已重新编译，在工程根目录执行以下命令生成新的 JIC。
 
 ```powershell
 quartus_cpf -c -d EPCS16 -s EP4CE10 output_files/iq_am_track.sof output_files/iq_am_track.jic
 ```
 
-写入 JIC 会覆盖板上已有启动程序，请先备份。用 Programmer 打开生成的 JIC，确认目标 FPGA 和配置存储器，执行 **Program/Configure** 和 **Verify**。写入及校验期间保持供电。重新上电后，检查默认页面及按键功能。仓库不包含任何开发板的 Flash 读回文件。
+**写入 JIC 会覆盖板上已有启动程序，请先备份。** 用 Programmer 打开选定的 JIC，确认目标 FPGA 和配置存储器，执行 **Program/Configure** 和 **Verify**。写入及校验期间保持供电。重新上电后，检查默认页面及按键功能。仓库中的 JIC 由 SOF 转换生成，未包含开发板的 Flash 读回文件。
 
 ## 操作速查
 
